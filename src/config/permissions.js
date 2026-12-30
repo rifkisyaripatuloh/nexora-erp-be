@@ -1,0 +1,92 @@
+export const PERMISSIONS = {
+  DASHBOARD_READ: 'dashboard:read',
+
+  MASTER_READ: 'master:read',
+  MASTER_WRITE: 'master:write',
+  MASTER_DELETE: 'master:delete',
+
+  INVENTORY_READ: 'inventory:read',
+  INVENTORY_WRITE: 'inventory:write',
+
+  SALES_READ: 'sales:read',
+  SALES_WRITE: 'sales:write',
+  SALES_APPROVE: 'sales:approve',
+
+  PURCHASING_READ: 'purchasing:read',
+  PURCHASING_WRITE: 'purchasing:write',
+  PURCHASING_APPROVE: 'purchasing:approve',
+
+  FINANCE_READ: 'finance:read',
+  FINANCE_WRITE: 'finance:write',
+  FINANCE_POST: 'finance:post',
+
+  HR_READ: 'hr:read',
+  HR_WRITE: 'hr:write',
+  HR_APPROVE: 'hr:approve',
+
+  REPORTS_READ: 'reports:read',
+
+  SETTINGS_READ: 'settings:read',
+  SETTINGS_WRITE: 'settings:write',
+};
+
+export const ALL_PERMISSIONS = Object.values(PERMISSIONS);
+
+export const ROLE_DEFAULT_PERMISSIONS = {
+  SUPER_ADMIN: ALL_PERMISSIONS,
+  MANAGER: [
+    PERMISSIONS.DASHBOARD_READ,
+    PERMISSIONS.MASTER_READ,
+    PERMISSIONS.INVENTORY_READ,
+    PERMISSIONS.SALES_READ,
+    PERMISSIONS.SALES_APPROVE,
+    PERMISSIONS.PURCHASING_READ,
+    PERMISSIONS.PURCHASING_APPROVE,
+    PERMISSIONS.FINANCE_READ,
+    PERMISSIONS.HR_READ,
+    PERMISSIONS.HR_APPROVE,
+    PERMISSIONS.REPORTS_READ,
+    PERMISSIONS.SETTINGS_READ,
+  ],
+  FINANCE: [
+    PERMISSIONS.DASHBOARD_READ,
+    PERMISSIONS.MASTER_READ,
+    PERMISSIONS.SALES_READ,
+    PERMISSIONS.PURCHASING_READ,
+    PERMISSIONS.FINANCE_READ,
+    PERMISSIONS.FINANCE_WRITE,
+    PERMISSIONS.FINANCE_POST,
+    PERMISSIONS.REPORTS_READ,
+  ],
+  INVENTORY: [
+    PERMISSIONS.DASHBOARD_READ,
+    PERMISSIONS.MASTER_READ,
+    PERMISSIONS.MASTER_WRITE,
+    PERMISSIONS.INVENTORY_READ,
+    PERMISSIONS.INVENTORY_WRITE,
+    PERMISSIONS.PURCHASING_READ,
+    PERMISSIONS.REPORTS_READ,
+  ],
+  HR: [
+    PERMISSIONS.DASHBOARD_READ,
+    PERMISSIONS.HR_READ,
+    PERMISSIONS.HR_WRITE,
+    PERMISSIONS.HR_APPROVE,
+    PERMISSIONS.REPORTS_READ,
+  ],
+  STAFF: [
+    PERMISSIONS.DASHBOARD_READ,
+    PERMISSIONS.MASTER_READ,
+    PERMISSIONS.INVENTORY_READ,
+    PERMISSIONS.SALES_READ,
+    PERMISSIONS.SALES_WRITE,
+  ],
+};
+
+export function hasPermission(user, requiredPermission) {
+  if (!user) return false;
+  if (user.role === 'SUPER_ADMIN') return true;
+  const perms = Array.isArray(user.permissions) ? user.permissions : [];
+  if (perms.includes('*')) return true;
+  return perms.includes(requiredPermission);
+}
