@@ -11,6 +11,9 @@ import apiRoutes from './routes.js';
 
 const app = express();
 
+// Trust first reverse proxy (Render) so express-rate-limit reads real client IP
+app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(
   cors({

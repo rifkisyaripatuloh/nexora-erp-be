@@ -3,4 +3,5 @@ node_modules/
 dist/
 coverage/
 *.log
+*.mp4
 .DS_Store
