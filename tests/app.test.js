@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 
 // Provide dummy env vars before importing app
@@ -51,6 +51,20 @@ describe('NEXORA ERP Backend Smoke Tests', () => {
     expect(hasPermission({ role: 'STAFF', permissions: ['*'] }, PERMISSIONS.SETTINGS_WRITE)).toBe(true);
     expect(hasPermission({ role: 'STAFF', permissions: [PERMISSIONS.SALES_READ] }, PERMISSIONS.SALES_READ)).toBe(true);
     expect(hasPermission({ role: 'STAFF', permissions: [PERMISSIONS.SALES_READ] }, PERMISSIONS.SALES_APPROVE)).toBe(false);
+  });
+
+  it('handles X-Forwarded-For header without express-rate-limit ValidationError', async () => {
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const res = await request(app)
+        .get('/api/v1/health')
+        .set('X-Forwarded-For', '203.0.113.10');
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(errSpy).not.toHaveBeenCalled();
+    } finally {
+      errSpy.mockRestore();
+    }
   });
 
   it('roundMoney and PPN 11% calculation are accurate', () => {

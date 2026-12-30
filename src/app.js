@@ -11,7 +11,7 @@ import apiRoutes from './routes.js';
 
 const app = express();
 
-// Trust first reverse proxy (Render) so express-rate-limit reads real client IP
+// Trust first reverse proxy (Vercel / Render) so express-rate-limit reads real client IP
 app.set('trust proxy', 1);
 
 app.use(helmet());
@@ -35,6 +35,18 @@ app.use(express.urlencoded({ extended: true }));
 if (env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
+
+// Root welcome endpoint
+app.get('/', (_req, res) => {
+  res.json({
+    success: true,
+    message: 'NEXORA ERP API is running',
+    data: {
+      health: `${env.API_PREFIX}/health`,
+      docs: '/api-docs',
+    },
+  });
+});
 
 // Swagger API Documentation
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));

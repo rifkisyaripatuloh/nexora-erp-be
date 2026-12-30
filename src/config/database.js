@@ -9,6 +9,5 @@ export const prisma =
     log: env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
   });
 
-if (env.NODE_ENV !== 'production') {
-  globalForPrisma.__nexoraPrisma = prisma;
-}
+// Reuse PrismaClient across warm serverless invocations (e.g. Vercel)
+globalForPrisma.__nexoraPrisma = prisma;
