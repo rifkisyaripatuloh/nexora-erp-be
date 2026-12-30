@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { Router } from 'express';
 import { prisma } from './config/database.js';
 import authRoutes from './modules/auth/auth.routes.js';
@@ -21,9 +23,21 @@ router.get('/health', async (req, res) => {
       data.db = 'connected';
     } catch (err) {
       data.db = 'error';
+      const safeMsg = String(err?.message || '')
+        .replace(/mysql:\/\/\S+/gi, 'mysql://[REDACTED]')
+        .replace(/(password|secret|token)=\S+/gi, '$1=[REDACTED]')
+        .slice(0, 600);
+      let prismaClientFiles = null;
+      try {
+        prismaClientFiles = fs.readdirSync(path.join(process.cwd(), 'node_modules', '.prisma', 'client'));
+      } catch (fsErr) {
+        prismaClientFiles = `missing: ${fsErr?.code || 'ERR'}`;
+      }
       data.dbError = {
         name: err?.name || 'Error',
         code: err?.errorCode || err?.code || null,
+        message: safeMsg,
+        prismaClientFiles,
       };
     }
   }
