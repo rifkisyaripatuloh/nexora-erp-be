@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { prisma } from './config/database.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import dashboardRoutes from './modules/dashboard/dashboard.routes.js';
 import financeRoutes from './modules/finance/finance.routes.js';
@@ -12,11 +13,24 @@ import settingsRoutes from './modules/settings/settings.routes.js';
 
 const router = Router();
 
-router.get('/health', (_req, res) => {
+router.get('/health', async (req, res) => {
+  const data = { status: 'healthy', timestamp: new Date().toISOString() };
+  if (req.query.db === '1') {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      data.db = 'connected';
+    } catch (err) {
+      data.db = 'error';
+      data.dbError = {
+        name: err?.name || 'Error',
+        code: err?.errorCode || err?.code || null,
+      };
+    }
+  }
   res.json({
     success: true,
     message: 'OK',
-    data: { status: 'healthy', timestamp: new Date().toISOString() },
+    data,
   });
 });
 
